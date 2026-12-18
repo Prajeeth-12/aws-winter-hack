@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: blanket-run-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-blanket_run}
+      POSTGRES_USER: ${POSTGRES_USER:-blanket_run_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - blanket_run_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-blanket_run_user} -d ${POSTGRES_DB:-blanket_run}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  sonarqube:
+    image: sonarqube:community
+    container_name: blanket-run-sonarqube
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+    restart: unless-stopped
+
+volumes:
+  blanket_run_pgdata:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:
