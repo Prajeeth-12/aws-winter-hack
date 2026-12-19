@@ -1,5 +1,6 @@
 package com.blanketrun;
 
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -163,7 +164,8 @@ class AuthAndUserIntegrationTest {
         mockMvc.perform(get("/api/v1/users")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content", hasSize(2)));
+                .andExpect(jsonPath("$.content[*].email", hasItem("admin@blanketrun.org")))
+                .andExpect(jsonPath("$.content[*].email", hasItem("shelter@blanketrun.org")));
 
         mockMvc.perform(patch("/api/v1/users/" + createdId + "/status")
                         .header("Authorization", "Bearer " + adminToken)
