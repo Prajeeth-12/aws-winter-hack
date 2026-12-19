@@ -3,6 +3,7 @@ package com.blanketrun.delivery.controller;
 import com.blanketrun.common.dto.PageResponse;
 import com.blanketrun.delivery.dto.ConfirmDeliveryRequest;
 import com.blanketrun.delivery.dto.DeliveryTaskResponse;
+import com.blanketrun.delivery.dto.RerouteDeliveryRequest;
 import com.blanketrun.delivery.entity.DeliveryStatus;
 import com.blanketrun.delivery.service.DeliveryService;
 import jakarta.validation.Valid;
@@ -99,5 +100,43 @@ public class DeliveryController {
             Authentication authentication
     ) {
         return deliveryService.confirmDelivery(taskId, request, authentication.getName());
+    }
+
+    @PostMapping("/{taskId}/reroute")
+    @PreAuthorize("hasRole('ADMIN')")
+    public DeliveryTaskResponse reroute(
+            @PathVariable UUID taskId,
+            @Valid @RequestBody RerouteDeliveryRequest request,
+            Authentication authentication
+    ) {
+        return deliveryService.rerouteDelivery(taskId, request, authentication.getName());
+    }
+
+    @PostMapping("/{taskId}/return-to-hub")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DELIVERY_VOLUNTEER')")
+    public DeliveryTaskResponse requestReturnToHub(
+            @PathVariable UUID taskId,
+            @Valid @RequestBody(required = false) ConfirmDeliveryRequest request,
+            Authentication authentication
+    ) {
+        return deliveryService.requestReturnToHub(
+                taskId,
+                request != null ? request.confirmationNotes() : null,
+                authentication.getName()
+        );
+    }
+
+    @PostMapping("/{taskId}/confirm-return")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COLLECTION_MANAGER')")
+    public DeliveryTaskResponse confirmReturnToHub(
+            @PathVariable UUID taskId,
+            @Valid @RequestBody(required = false) ConfirmDeliveryRequest request,
+            Authentication authentication
+    ) {
+        return deliveryService.confirmReturnToHub(
+                taskId,
+                request != null ? request.confirmationNotes() : null,
+                authentication.getName()
+        );
     }
 }

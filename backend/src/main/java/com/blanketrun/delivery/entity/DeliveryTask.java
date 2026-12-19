@@ -61,6 +61,9 @@ public class DeliveryTask extends BaseAuditEntity {
     @Column(name = "delivered_at")
     private Instant deliveredAt;
 
+    @Column(name = "returned_at")
+    private Instant returnedAt;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "confirmed_by")
     private User confirmedBy;
@@ -149,6 +152,14 @@ public class DeliveryTask extends BaseAuditEntity {
 
     public void setDeliveredAt(Instant deliveredAt) {
         this.deliveredAt = deliveredAt;
+    }
+
+    public Instant getReturnedAt() {
+        return returnedAt;
+    }
+
+    public void setReturnedAt(Instant returnedAt) {
+        this.returnedAt = returnedAt;
     }
 
     public User getConfirmedBy() {

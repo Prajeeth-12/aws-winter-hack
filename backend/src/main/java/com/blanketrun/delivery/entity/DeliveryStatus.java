@@ -8,5 +8,7 @@ public enum DeliveryStatus {
     DELIVERED,
     CONFIRMED,
     FAILED,
-    CANCELLED
+    CANCELLED,
+    RETURN_REQUESTED,
+    RETURNED
 }

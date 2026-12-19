@@ -34,6 +34,7 @@ public class DeliveryMapper {
                 task.getPickedUpAt(),
                 task.getInTransitAt(),
                 task.getDeliveredAt(),
+                task.getReturnedAt(),
                 confirmedBy != null ? confirmedBy.getId() : null,
                 confirmedBy != null ? confirmedBy.getFullName() : null,
                 task.getConfirmedAt(),

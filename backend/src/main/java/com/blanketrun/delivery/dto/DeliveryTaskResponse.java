@@ -24,6 +24,7 @@ public record DeliveryTaskResponse(
         Instant pickedUpAt,
         Instant inTransitAt,
         Instant deliveredAt,
+        Instant returnedAt,
         UUID confirmedById,
         String confirmedByName,
         Instant confirmedAt,
