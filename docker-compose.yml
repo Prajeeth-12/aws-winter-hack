@@ -28,6 +28,36 @@ services:
       - sonarqube_logs:/opt/sonarqube/logs
     restart: unless-stopped
 
+  loki:
+    image: grafana/loki:3.3.2
+    container_name: blanket-run-loki
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+
+  alloy:
+    image: grafana/alloy:latest
+    container_name: blanket-run-alloy
+    volumes:
+      - ./obervablity/alloy-config.alloy:/etc/alloy/config.alloy:ro
+      - C:/blanket-run/backend/logs:/var/log/blanket-run:ro
+    command: run /etc/alloy/config.alloy
+    depends_on:
+      - loki
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: blanket-run-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./obervablity/grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+    depends_on:
+      - loki
+
 volumes:
   blanket_run_pgdata:
   sonarqube_data:

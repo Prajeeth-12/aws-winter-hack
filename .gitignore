@@ -5,6 +5,7 @@
 
 # Java / Maven
 target/
+logs/
 *.jar
 *.war
 *.log
