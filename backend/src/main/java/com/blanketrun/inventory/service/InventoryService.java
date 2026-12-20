@@ -31,6 +31,8 @@ public interface InventoryService {
 
     InventoryStock dispatchStock(UUID stockId, int quantity, UUID allocationId, User actor);
 
+    InventoryStock returnStock(UUID stockId, int quantity, UUID allocationId, User actor, String notes);
+
     PageResponse<InventoryStockResponse> search(
             UUID collectionPointId,
             UUID categoryId,

@@ -228,6 +228,32 @@ public class InventoryServiceImpl implements InventoryService {
     }
 
     @Override
+    @Transactional
+    public InventoryStock returnStock(UUID stockId, int quantity, UUID allocationId, User actor, String notes) {
+        if (quantity <= 0) {
+            throw new BadRequestException("Quantity must be positive");
+        }
+
+        InventoryStock stock = stockRepository.findByIdForUpdate(stockId)
+                .orElseThrow(() -> new ResourceNotFoundException("Inventory stock not found"));
+
+        stock.setTotalQuantity(stock.getTotalQuantity() + quantity);
+        stock.setAvailableQuantity(stock.getTotalQuantity() - stock.getReservedQuantity());
+        InventoryStock saved = stockRepository.save(stock);
+
+        appendEvent(
+                saved,
+                InventoryEventType.RETURNED,
+                quantity,
+                "ALLOCATION",
+                allocationId,
+                actor,
+                notes != null && !notes.isBlank() ? notes.trim() : "Dispatched stock returned to collection point"
+        );
+        return saved;
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public PageResponse<InventoryStockResponse> search(
             UUID collectionPointId,

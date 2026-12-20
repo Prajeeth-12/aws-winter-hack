@@ -6,5 +6,6 @@ public enum InventoryEventType {
     RESERVED,
     RELEASED,
     DISPATCHED,
+    RETURNED,
     ADJUSTED
 }

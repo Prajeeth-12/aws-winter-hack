@@ -20,6 +20,10 @@ public interface DeliveryTaskRepository extends JpaRepository<DeliveryTask, UUID
     Optional<DeliveryTask> findByAllocationId(UUID allocationId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT d FROM DeliveryTask d WHERE d.allocation.id = :allocationId")
+    Optional<DeliveryTask> findByAllocationIdForUpdate(@Param("allocationId") UUID allocationId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT d FROM DeliveryTask d WHERE d.id = :id")
     Optional<DeliveryTask> findByIdForUpdate(@Param("id") UUID id);
 

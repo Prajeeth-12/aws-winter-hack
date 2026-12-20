@@ -10,6 +10,7 @@ import com.blanketrun.common.exception.ConflictException;
 import com.blanketrun.delivery.mapper.DeliveryMapper;
 import com.blanketrun.delivery.repository.DeliveryTaskRepository;
 import com.blanketrun.inventory.service.InventoryService;
+import com.blanketrun.matching.repository.MatchingRepository;
 import com.blanketrun.notification.service.NotificationService;
 import com.blanketrun.request.repository.ShelterRequestRepository;
 import com.blanketrun.user.entity.Role;
@@ -38,6 +39,8 @@ class DeliveryServiceImplTest {
     @Mock
     private InventoryService inventoryService;
     @Mock
+    private MatchingRepository matchingRepository;
+    @Mock
     private NotificationService notificationService;
 
     private DeliveryServiceImpl deliveryService;
@@ -50,6 +53,7 @@ class DeliveryServiceImplTest {
                 requestRepository,
                 userRepository,
                 inventoryService,
+                matchingRepository,
                 notificationService,
                 new DeliveryMapper()
         );

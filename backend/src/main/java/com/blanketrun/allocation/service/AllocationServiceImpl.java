@@ -256,7 +256,17 @@ public class AllocationServiceImpl implements AllocationService {
     }
 
     private void updateRequestStatus(ShelterRequest request) {
-        if (request.getAllocatedQuantity() <= 0) {
+        boolean hasDispatched = allocationRepository.existsByShelterRequestIdAndStatus(
+                request.getId(), AllocationStatus.DISPATCHED);
+        boolean hasPending = allocationRepository.existsByShelterRequestIdAndStatusNotIn(
+                request.getId(), List.of(AllocationStatus.DELIVERED, AllocationStatus.CANCELLED));
+
+        if (!hasPending && request.getAllocatedQuantity() >= request.getRequestedQuantity()
+                && request.getAllocatedQuantity() > 0) {
+            request.setStatus(RequestStatus.FULFILLED);
+        } else if (hasDispatched) {
+            request.setStatus(RequestStatus.IN_DELIVERY);
+        } else if (request.getAllocatedQuantity() <= 0) {
             request.setStatus(RequestStatus.OPEN);
         } else if (request.getAllocatedQuantity() < request.getRequestedQuantity()) {
             request.setStatus(RequestStatus.PARTIALLY_ALLOCATED);

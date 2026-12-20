@@ -3,6 +3,7 @@ package com.blanketrun.request.controller;
 import com.blanketrun.common.dto.PageResponse;
 import com.blanketrun.request.dto.CreateShelterRequestDto;
 import com.blanketrun.request.dto.ShelterRequestResponse;
+import com.blanketrun.request.dto.UpdateShelterRequestDto;
 import com.blanketrun.request.entity.RequestPriority;
 import com.blanketrun.request.entity.RequestStatus;
 import com.blanketrun.request.service.ShelterRequestService;
@@ -16,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -56,6 +58,16 @@ public class ShelterRequestController {
     @GetMapping("/{id}")
     public ShelterRequestResponse getById(@PathVariable UUID id) {
         return shelterRequestService.getById(id);
+    }
+
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SHELTER_MANAGER')")
+    public ShelterRequestResponse update(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateShelterRequestDto request,
+            Authentication authentication
+    ) {
+        return shelterRequestService.update(id, request, authentication.getName());
     }
 
     @PostMapping("/{id}/cancel")

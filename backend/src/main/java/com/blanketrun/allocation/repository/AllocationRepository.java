@@ -4,6 +4,7 @@ import com.blanketrun.allocation.entity.Allocation;
 import com.blanketrun.allocation.entity.AllocationStatus;
 import jakarta.persistence.LockModeType;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -20,6 +21,15 @@ public interface AllocationRepository extends JpaRepository<Allocation, UUID> {
     Optional<Allocation> findByIdForUpdate(@Param("id") UUID id);
 
     boolean existsByShelterRequestIdAndStatusNotIn(UUID shelterRequestId, Collection<AllocationStatus> statuses);
+
+    boolean existsByShelterRequestIdAndStatus(UUID shelterRequestId, AllocationStatus status);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT a FROM Allocation a WHERE a.shelterRequest.id = :requestId AND a.status = :status ORDER BY a.id ASC")
+    List<Allocation> findByShelterRequestIdAndStatusForUpdate(
+            @Param("requestId") UUID shelterRequestId,
+            @Param("status") AllocationStatus status
+    );
 
     @Query("""
             SELECT a FROM Allocation a
